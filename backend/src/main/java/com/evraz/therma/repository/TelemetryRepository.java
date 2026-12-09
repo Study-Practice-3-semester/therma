@@ -90,6 +90,21 @@ public class TelemetryRepository {
         return findHistory(cowperId, null, null);
     }
 
+    /**
+     * Последняя по времени точка телеметрии каупера (для стрима {@code /topic/telemetry}
+     * и вычисления текущей фазы в {@code GET /cowpers}). Может вернуть {@code null}.
+     */
+    public TelemetryRecord findLatest(String cowperId) {
+        if (cowperId == null || cowperId.isBlank()) {
+            return null;
+        }
+        return dsl.selectFrom(TELEMETRY_LOG)
+                .where(TELEMETRY_LOG.COWPER_ID.eq(CowperIds.normalize(cowperId)))
+                .orderBy(TELEMETRY_LOG.RECORDED_AT.desc())
+                .limit(1)
+                .fetchOne(this::toRecord);
+    }
+
     private Query toInsert(TelemetryRecord r) {
         Double mixedGasFlow = resolveMixedGasFlow(r);
         Double combustionAirFlow = r.getCombustionAirFlow() != null

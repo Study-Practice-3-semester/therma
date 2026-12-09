@@ -5,9 +5,6 @@ import com.evraz.therma.dto.Priority;
 import com.evraz.therma.dto.Recommendation;
 import com.evraz.therma.dto.RecommendationStatus;
 import com.evraz.therma.jooq.tables.records.RecommendationRecord;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -15,6 +12,9 @@ import org.jooq.JSON;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -74,6 +74,19 @@ public class RecommendationRepository {
                 .where(condition)
                 .orderBy(RECOMMENDATION.CREATED_AT.desc())
                 .fetch(this::toDto);
+    }
+
+    /**
+     * Возвращает рекомендацию по идентификатору либо {@code null}, если её нет.
+     */
+    public Recommendation findById(Long id) {
+        if (id == null) {
+            return null;
+        }
+        RecommendationRecord row = dsl.selectFrom(RECOMMENDATION)
+                .where(RECOMMENDATION.ID.eq(id))
+                .fetchOne();
+        return row == null ? null : toDto(row);
     }
 
     /**
@@ -170,7 +183,7 @@ public class RecommendationRepository {
     private JSON toJson(List<String> reasoning) {
         try {
             return JSON.valueOf(objectMapper.writeValueAsString(reasoning == null ? List.of() : reasoning));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Не удалось сериализовать reasoning рекомендации в JSON", e);
         }
     }
@@ -182,7 +195,7 @@ public class RecommendationRepository {
         try {
             return objectMapper.readValue(json.data(), new TypeReference<List<String>>() {
             });
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return List.of();
         }
     }

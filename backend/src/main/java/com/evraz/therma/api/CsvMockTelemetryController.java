@@ -1,6 +1,5 @@
 package com.evraz.therma.api;
 
-import com.evraz.therma.dto.Cowper;
 import com.evraz.therma.dto.Phase;
 import com.evraz.therma.dto.Recommendation;
 import com.evraz.therma.dto.TelemetryPoint;
@@ -103,30 +102,6 @@ public class CsvMockTelemetryController {
         }
     }
 
-    @GetMapping("/cowpers")
-    public List<Cowper> getCowpers() {
-        return List.of(
-            new Cowper("VN-1", "Воздухонагреватель №1", "BLOWING"),
-            new Cowper("VN-2", "Воздухонагреватель №2", "HEATING"),
-            new Cowper("VN-3", "Воздухонагреватель №3", "HEATING"),
-            new Cowper("VN-4", "Воздухонагреватель №4", "RESERVE")
-        );
-    }
-
-    // Отдаёт срез точек до текущего курсора (для первичной отрисовки графиков)
-    @GetMapping("/telemetry")
-    public List<TelemetryPoint> getHistory(
-        @RequestParam(required = false) String cowperId,
-        @RequestParam(defaultValue = "240") int limitMinutes
-    ) {
-        int end = Math.min(cursor.get(), allPoints.size());
-        int start = Math.max(0, end - limitMinutes * 4);
-        return allPoints.subList(start, end).stream()
-            .filter(p -> cowperId == null || cowperId.isBlank() || cowperId.equals(p.cowperId()))
-            .toList();
-    }
-
-    // Дёргается фронтом по таймеру (или кнопкой "Следующий тик"), пока не прикручен STOMP
     @PostMapping("/telemetry/next-tick")
     public Map<String, Object> nextTick() {
         int idx = cursor.getAndUpdate(i -> (i + 4 >= allPoints.size()) ? 4 : i + 4);

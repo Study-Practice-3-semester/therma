@@ -23,3 +23,11 @@ telemetry:
   stale-threshold-minutes: 3
   frozen-threshold-minutes: 10
   spike-threshold-celsius-per-minute: 50
+
+# Рассылка STOMP-топиков /topic/* (F.3.3.x). enabled=false полностью отключает пуллер.
+therma:
+  realtime:
+    enabled: true
+    telemetry-interval-ms: 1000
+    recommendation-interval-ms: 2000
+    status-interval-ms: 2000
