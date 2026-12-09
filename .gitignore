@@ -42,3 +42,6 @@ out/
 .DS_Store
 
 /docs
+AGENTS.md
+TODO.md
+
